@@ -1,0 +1,83 @@
+rules_version = '2';
+
+// BORRADOR: probar con el emulador y cuentas docente/estudiante/admin antes
+// de desplegar. Ver firebase/README.md.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function isAuthor(data) {
+      return signedIn() && data.authorId == request.auth.uid;
+    }
+
+    function canReadCatalog(data) {
+      // La visibilidad "school" queda cerrada a terceros hasta que Model y
+      // Module guarden schoolId y se pruebe la comparacion con el lector.
+      return data.visibility == 'public' || isAuthor(data) || isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'email', 'role', 'schoolId', 'arcoreConsent', 'createdAt'
+        ])
+        && request.resource.data.role in [null, 'teacher', 'student']
+        && request.resource.data.schoolId == null;
+
+      // El rol y el consentimiento los actualiza la propia cuenta. schoolId no:
+      // asignar un centro debe hacerlo un proceso administrativo verificado.
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'role', 'arcoreConsent'])
+        && request.resource.data.role in [null, 'teacher', 'student'];
+
+      allow delete: if false;
+    }
+
+    match /models/{modelId} {
+      allow read: if canReadCatalog(resource.data);
+
+      // Curacion del catalogo: solo cuentas con custom claim admin.
+      // EXPO_PUBLIC_ADMIN_EMAILS solo decide que interfaz se muestra.
+      allow create: if isAdmin()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.format in ['glb', 'usdz']
+        && request.resource.data.visibility in ['private', 'school', 'public']
+        && request.resource.data.sizeBytes is number
+        && request.resource.data.sizeBytes > 0
+        && request.resource.data.sizeBytes < 50 * 1024 * 1024;
+
+      allow update: if (isAdmin() || isAuthor(resource.data))
+        && request.resource.data.authorId == resource.data.authorId;
+
+      allow delete: if isAdmin() || isAuthor(resource.data);
+    }
+
+    match /modules/{moduleId} {
+      allow read: if canReadCatalog(resource.data);
+
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.visibility in ['private', 'school', 'public'];
+
+      allow update: if (isAdmin() || isAuthor(resource.data))
+        && request.resource.data.authorId == resource.data.authorId;
+
+      allow delete: if isAdmin() || isAuthor(resource.data);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

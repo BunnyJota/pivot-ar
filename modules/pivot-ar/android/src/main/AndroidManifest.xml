@@ -1,0 +1,25 @@
+<manifest
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+
+  <uses-permission android:name="android.permission.CAMERA" />
+
+  <!--
+    Pivot no tiene modo sin AR: la clase entera se sostiene sobre el ancla
+    compartida. Con "required" Play Store oculta la app en dispositivos sin
+    ARCore en lugar de dejar instalar algo que no arranca.
+  -->
+  <uses-feature
+    android:name="android.hardware.camera.ar"
+    android:required="true" />
+
+  <application>
+    <!-- tools:replace: el manifest de SceneView lo declara "optional" y el
+         merger no deja convivir los dos valores. Gana "required". -->
+    <meta-data
+      android:name="com.google.ar.core"
+      android:value="required"
+      tools:replace="android:value" />
+  </application>
+
+</manifest>

@@ -1,0 +1,67 @@
+# Design skill repos (local reference only — see DESIGN-GUIDELINES.md)
+design-skills/
+
+# Dependencies
+node_modules/
+
+# Expo / React Native
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.tmp-verify/
+.tmp-apk-asset/
+tmp/
+metro.log
+screencap*.png
+.screenshot-*.png
+
+# Carpetas nativas generadas por `expo prebuild`. Todo cambio nativo va por
+# config plugin en plugins/, nunca editando estas carpetas a mano.
+/android/
+/ios/
+modules/pivot-ar/android/build/
+modules/pivot-ar/android/.gradle/
+modules/pivot-ar/android/local.properties
+modules/pivot-ar/android/app/build/
+modules/pivot-ar/android/buildSrc/build/
+
+# Secretos del gate previo (ver docs/SETUP.md)
+google-services.json
+GoogleService-Info.plist
+
+# Environment
+.env
+.env.local
+.env.*.local
+.claude/settings.local.json
+.codex/agents/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local agent/tooling state (not part of the public repo)
+.agent/
+.agents/
+.claude/
+.cursor/
+.gemini/
+.codex/
+design-skills/
+
+# Build outputs
+**/build/
+**/.gradle/
+*.apk
+*.aab

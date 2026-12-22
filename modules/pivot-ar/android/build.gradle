@@ -1,0 +1,39 @@
+apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
+
+group = 'expo.modules.pivotar'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.pivotar"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+  androidResources {
+    // Los GLB deben ir sin comprimir: SceneView los abre como asset real.
+    noCompress += ['glb', 'gltf']
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+dependencies {
+  // Tope de version: 2.3.0 es la ultima SceneView compilada con Kotlin 2.0, el
+  // maximo que puede leer el compilador 2.1 que fija React Native. Las 4.x
+  // (Kotlin 2.3+) no compilan aqui, ademas de ser API de Compose. Trae ARCore
+  // 1.48.0 y Filament 1.56.0 como dependencias gestionadas.
+  implementation "io.github.sceneview:arsceneview:2.3.0"
+
+  // MaterialLoader declara un overload con androidx.compose.ui.graphics.Color y
+  // el compilador necesita ver ese tipo para resolver cualquiera de los
+  // overloads. Solo hace falta en compilacion: la libreria ya la arrastra en
+  // runtime y aqui no se escribe ningun composable.
+  compileOnly "androidx.compose.ui:ui-graphics:1.7.8"
+
+  // ComponentActivity, para colgar la sesion del ciclo de vida de la Activity.
+  // Tambien llega solo en runtime via el fragment-ktx que arrastra arsceneview.
+  // La version la fija React Native en todo el arbol (resolucion consistente).
+  compileOnly "androidx.activity:activity-ktx:1.8.1"
+}

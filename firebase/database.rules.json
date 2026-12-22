@@ -1,0 +1,55 @@
+{
+    "rules": {
+        ".read": false,
+        ".write": false,
+        "rooms": {
+            "$code": {
+                "$other": {
+                    ".validate": false
+                },
+                ".read": "auth != null && (data.child('hostId').val() === auth.uid || data.child('participants').child(auth.uid).exists())",
+                ".validate": "newData.hasChildren(['code', 'hostId', 'cloudAnchorId', 'moduleId', 'activeStep', 'createdAt', 'anchorExpiresAt'])",
+                ".write": "auth != null && ((!data.exists() && newData.child('hostId').val() === auth.uid) || (data.exists() && data.child('hostId').val() === auth.uid && (!newData.exists() || newData.child('hostId').val() === auth.uid)))",
+                "activeStep": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0"
+                },
+                "anchorExpiresAt": {
+                    ".validate": "newData.val() === null || newData.isNumber()"
+                },
+                "cloudAnchorId": {
+                    ".validate": "newData.val() === null || newData.isString()"
+                },
+                "code": {
+                    ".validate": "newData.isString() && newData.val() === $code"
+                },
+                "createdAt": {
+                    ".validate": "newData.isNumber()"
+                },
+                "hostId": {
+                    ".validate": "newData.isString()"
+                },
+                "moduleId": {
+                    ".validate": "newData.val() === null || newData.isString()"
+                },
+                "participants": {
+                    "$uid": {
+                        "$other": {
+                            ".validate": false
+                        },
+                        ".validate": "newData.hasChildren(['displayName', 'joinedAt', 'resolved'])",
+                        ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).exists()",
+                        "displayName": {
+                            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+                        },
+                        "joinedAt": {
+                            ".validate": "newData.isNumber()"
+                        },
+                        "resolved": {
+                            ".validate": "newData.isBoolean()"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

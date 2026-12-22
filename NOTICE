@@ -1,0 +1,19 @@
+Pivot
+Copyright 2026 Julianne Torres / JotaLab
+
+Pivot is licensed under the Apache License, Version 2.0. See LICENSE.
+
+Third-party components and assets keep their own licenses and notices, including:
+
+- Expo module scaffold files under modules/pivot-ar, which retain the MIT
+  license notice in modules/pivot-ar/LICENSE (Copyright 2015-present
+  650 Industries, Inc., aka Expo).
+- Inter font files under assets/fonts, distributed under the SIL Open Font
+  License 1.1. Keep the font license with redistributions of the font files.
+- Dependencies declared in package.json and native dependencies declared in
+  modules/pivot-ar/android/build.gradle and modules/pivot-ar/ios/PivotAr.podspec.
+
+Icons in assets/icons and assets/images/model-placeholder.png were created for this open-source copy and are licensed with Pivot under Apache-2.0. Earlier Figma-exported assets were removed because they were not the project owner's to redistribute.
+
+The Pivot and JotaLab names, logos, and brand assets are not granted by the
+Apache License. See Section 6 of LICENSE.

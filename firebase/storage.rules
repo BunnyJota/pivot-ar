@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// BORRADOR: probar con el emulador antes de desplegar. Ver firebase/README.md.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function validModelUpload() {
+      return request.resource.size > 0
+        && request.resource.size < 50 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'model/gltf-binary|application/octet-stream'
+        );
+    }
+
+    function validImageUpload() {
+      return request.resource.size > 0
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Lectura autenticada: el catalogo de Firestore decide que modelos se
+    // listan. Si se necesita lectura anonima de modelos publicos, hay que
+    // separar rutas publicas y privadas antes de abrir esto.
+    match /models/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && validModelUpload();
+      allow delete: if isAdmin();
+    }
+
+    match /thumbnails/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && validImageUpload();
+      allow delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
